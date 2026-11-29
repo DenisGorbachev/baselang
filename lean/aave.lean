@@ -497,19 +497,19 @@ theorem regret_one (w : ℝ) (a : Accrual) : regret w a 1 = (1 - w) * (a - 1) :=
     max_eq_right a.2]
   ring
 
-theorem regret_le_maxRegret (w s : unitInterval) (a : Accrual) :
-    regret w a s ≤ maxRegret w a := by
-  have ha : (1 : ℝ) ≤ a := a.2
+theorem regret_le_maxRegret (w s : unitInterval) {a cap : Accrual} (hcap : a ≤ cap) :
+    regret w a s ≤ maxRegret w cap := by
+  have ha : (0 : ℝ) ≤ a := zero_le_one.trans a.2
+  have hstake : (a : ℝ) * s ≤ cap := (mul_le_of_le_one_right ha s.2.2).trans hcap
   rw [maxRegret, regret_zero, regret_one, le_max_iff]
   simp only [regret, holdWealth, sub_zero, zero_mul, add_zero, sub_self, zero_add, one_mul]
   rcases le_total ((a : ℝ) * s) 1 with h | h
   · rw [max_eq_left h]
     refine .inl ?_
-    nlinarith [mul_nonneg w.2.1 (mul_nonneg (zero_le_one.trans ha) s.2.1)]
+    nlinarith [mul_nonneg w.2.1 (mul_nonneg ha s.2.1)]
   · rw [max_eq_right h]
     refine .inr ?_
-    nlinarith [mul_nonneg (sub_nonneg.mpr w.2.2)
-      (mul_nonneg (zero_le_one.trans ha) (sub_nonneg.mpr s.2.2))]
+    nlinarith [mul_nonneg (sub_nonneg.mpr w.2.2) (sub_nonneg.mpr hstake)]
 
 theorem maxRegret_minimaxWeight_le (a : Accrual) (w : ℝ) :
     maxRegret (minimaxWeight a) a ≤ maxRegret w a := by
